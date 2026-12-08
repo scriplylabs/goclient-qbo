@@ -25,6 +25,11 @@ type Payment struct {
 	ARAccountRef   *ReferenceType `json:",omitempty"`
 	ProcessPayment *bool          `json:",omitempty"`
 	Line           []PaymentLine  `json:",omitempty"`
+	// CurrencyRef is the payment's currency, the customer's; ExchangeRate
+	// is how many of the company's home currency one of it was worth when
+	// paid. Both are left out for a payment in the home currency.
+	CurrencyRef  *ReferenceType `json:",omitempty"`
+	ExchangeRate json.Number    `json:",omitempty"`
 }
 
 // PaymentLine represents a line item within a Payment.
@@ -47,6 +52,11 @@ type PaymentCreateInput struct {
 	ARAccountRef   *ReferenceType `json:",omitempty"`
 	ProcessPayment *bool          `json:",omitempty"`
 	Line           []PaymentLine  `json:",omitempty"`
+	// CurrencyRef is the payment's currency, the customer's; ExchangeRate
+	// is how many of the company's home currency one of it was worth when
+	// paid. Both are left out for a payment in the home currency.
+	CurrencyRef  *ReferenceType `json:",omitempty"`
+	ExchangeRate json.Number    `json:",omitempty"`
 }
 
 // CreatePayment creates the given payment within QuickBooks.
