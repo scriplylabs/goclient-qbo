@@ -58,14 +58,15 @@ type DepositCreateInput struct {
 	PrivateNote         *string `json:",omitempty"`
 }
 
-// CreateDeposit creates the given deposit within QuickBooks
-func (c *Client) CreateDeposit(input *DepositCreateInput) (*Deposit, error) {
+// CreateDeposit creates the given deposit within QuickBooks. Pass
+// WithRequestID to make a retry return the deposit the first attempt made.
+func (c *Client) CreateDeposit(input *DepositCreateInput, opts ...RequestOption) (*Deposit, error) {
 	var resp struct {
 		Deposit Deposit
 		Time    Date
 	}
 
-	if err := c.post("deposit", input, &resp, nil); err != nil {
+	if err := c.post("deposit", input, &resp, buildQueryParameters(opts)); err != nil {
 		return nil, err
 	}
 
