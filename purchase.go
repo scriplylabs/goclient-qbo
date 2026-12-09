@@ -48,14 +48,15 @@ type PurchaseCreateInput struct {
 }
 
 // CreatePurchase creates the given Purchase on the QuickBooks server, returning
-// the resulting Purchase object.
-func (c *Client) CreatePurchase(input *PurchaseCreateInput) (*Purchase, error) {
+// the resulting Purchase object. Pass WithRequestID to make a retry return
+// the purchase the first attempt made.
+func (c *Client) CreatePurchase(input *PurchaseCreateInput, opts ...RequestOption) (*Purchase, error) {
 	var resp struct {
 		Purchase Purchase
 		Time     Date
 	}
 
-	if err := c.post("purchase", input, &resp, nil); err != nil {
+	if err := c.post("purchase", input, &resp, buildQueryParameters(opts)); err != nil {
 		return nil, err
 	}
 
