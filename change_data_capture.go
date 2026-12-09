@@ -10,22 +10,23 @@ import (
 // CDCResponse holds the results of a Change Data Capture query,
 // with changed entities aggregated by type.
 type CDCResponse struct {
-	Accounts      []MaybeDeleted[Account]
-	Attachables   []MaybeDeleted[Attachable]
-	Bills         []MaybeDeleted[Bill]
-	BillPayments  []MaybeDeleted[BillPayment]
-	Classes       []MaybeDeleted[Class]
-	CompanyInfos  []MaybeDeleted[CompanyInfo]
-	CreditMemos   []MaybeDeleted[CreditMemo]
-	Customers     []MaybeDeleted[Customer]
-	CustomerTypes []MaybeDeleted[CustomerType]
-	Deposits      []MaybeDeleted[Deposit]
-	Employees     []MaybeDeleted[Employee]
-	Estimates     []MaybeDeleted[Estimate]
-	Invoices      []MaybeDeleted[Invoice]
-	Items         []MaybeDeleted[Item]
-	Payments      []MaybeDeleted[Payment]
-	Vendors       []MaybeDeleted[Vendor]
+	Accounts       []MaybeDeleted[Account]
+	Attachables    []MaybeDeleted[Attachable]
+	Bills          []MaybeDeleted[Bill]
+	BillPayments   []MaybeDeleted[BillPayment]
+	Classes        []MaybeDeleted[Class]
+	CompanyInfos   []MaybeDeleted[CompanyInfo]
+	CreditMemos    []MaybeDeleted[CreditMemo]
+	Customers      []MaybeDeleted[Customer]
+	CustomerTypes  []MaybeDeleted[CustomerType]
+	Deposits       []MaybeDeleted[Deposit]
+	Employees      []MaybeDeleted[Employee]
+	Estimates      []MaybeDeleted[Estimate]
+	Invoices       []MaybeDeleted[Invoice]
+	Items          []MaybeDeleted[Item]
+	JournalEntries []MaybeDeleted[JournalEntry]
+	Payments       []MaybeDeleted[Payment]
+	Vendors        []MaybeDeleted[Vendor]
 }
 
 func unmarshalEntities[T any](dest *[]MaybeDeleted[T], data json.RawMessage) error {
@@ -53,6 +54,7 @@ func buildDispatch(result *CDCResponse) map[string]func(json.RawMessage) error {
 		"Estimate":     func(d json.RawMessage) error { return unmarshalEntities(&result.Estimates, d) },
 		"Invoice":      func(d json.RawMessage) error { return unmarshalEntities(&result.Invoices, d) },
 		"Item":         func(d json.RawMessage) error { return unmarshalEntities(&result.Items, d) },
+		"JournalEntry": func(d json.RawMessage) error { return unmarshalEntities(&result.JournalEntries, d) },
 		"Payment":      func(d json.RawMessage) error { return unmarshalEntities(&result.Payments, d) },
 		"Vendor":       func(d json.RawMessage) error { return unmarshalEntities(&result.Vendors, d) },
 	}

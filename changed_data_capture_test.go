@@ -125,3 +125,31 @@ func TestGetChangedEntitiesBillPayments(t *testing.T) {
 	require.NotNil(t, result.BillPayments[1].Deleted)
 	assert.Equal(t, "402", result.BillPayments[1].Deleted.ID)
 }
+
+// A journal entry comes back under its entity name, JournalEntry, with its
+// lines; a deleted one as any entity's.
+func TestGetChangedEntitiesJournalEntries(t *testing.T) {
+	const response = `{"CDCResponse":[{"QueryResponse":[{"JournalEntry":[
+		{"domain":"QBO","Id":"88","SyncToken":"2","MetaData":{"CreateTime":"2026-10-15T09:00:00-07:00","LastUpdatedTime":"2026-10-16T10:00:00-07:00"},"TxnDate":"2026-10-15","TotalAmt":40,"Line":[
+			{"Id":"0","Amount":40,"DetailType":"JournalEntryLineDetail","JournalEntryLineDetail":{"PostingType":"Credit","AccountRef":{"value":"84"},"Entity":{"Type":"Customer","EntityRef":{"value":"58"}}}},
+			{"Id":"1","Amount":40,"DetailType":"JournalEntryLineDetail","JournalEntryLineDetail":{"PostingType":"Debit","AccountRef":{"value":"35"}}}
+		]},
+		{"domain":"QBO","status":"Deleted","Id":"89","MetaData":{"LastUpdatedTime":"2026-10-16T11:00:00-07:00"}}
+	],"startPosition":1,"maxResults":2,"totalCount":2}]}],"time":"2026-10-16T12:00:00.000-07:00"}`
+
+	client, _ := NewTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "JournalEntry", r.URL.Query().Get("entities"))
+		w.Write([]byte(response))
+	})
+
+	result, err := client.GetChangedEntities([]string{"JournalEntry"}, time.Date(2026, 10, 16, 0, 0, 0, 0, time.UTC))
+	require.NoError(t, err)
+	require.Len(t, result.JournalEntries, 2)
+	require.NotNil(t, result.JournalEntries[0].Entity)
+	assert.Equal(t, "88", result.JournalEntries[0].Entity.ID)
+	assert.Equal(t, "2", result.JournalEntries[0].Entity.SyncToken)
+	require.Len(t, result.JournalEntries[0].Entity.Line, 2)
+	assert.Equal(t, "Credit", result.JournalEntries[0].Entity.Line[0].JournalEntryLineDetail.PostingType)
+	require.NotNil(t, result.JournalEntries[1].Deleted)
+	assert.Equal(t, "89", result.JournalEntries[1].Deleted.ID)
+}
