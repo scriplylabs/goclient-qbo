@@ -379,6 +379,11 @@ func (s *Server) write(path, operation, include string, body []byte) reply {
 	case operation == "void" || include == "void":
 		existing["TotalAmt"] = json.Number("0")
 		existing["PrivateNote"] = "Voided"
+		// A sandbox (2026-12-03) returned a voided payment with no lines,
+		// so it no longer links the invoices it paid.
+		if name == "Payment" {
+			existing["Line"] = []any{}
+		}
 	case operation == "" || operation == "update":
 		if sparse, _ := obj["sparse"].(bool); !sparse {
 			for k := range existing {

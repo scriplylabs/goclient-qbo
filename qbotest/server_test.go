@@ -194,6 +194,22 @@ func TestAccountsCreateAndQuery(t *testing.T) {
 	assert.Equal(t, "renamed", *updated.Description)
 }
 
+func TestVoidPaymentClearsItsLines(t *testing.T) {
+	_, client := qbotest.NewServer(t)
+	payment, err := client.CreatePayment(&quickbooks.PaymentCreateInput{
+		CustomerRef: newRef("1"), TotalAmt: "5.00",
+		Line: []quickbooks.PaymentLine{{Amount: "5.00", LinkedTxn: []quickbooks.LinkedTxn{{TxnID: "130", TxnType: "Invoice"}}}},
+	})
+	require.NoError(t, err)
+
+	require.NoError(t, client.VoidPayment(&quickbooks.Payment{ID: payment.ID, CustomerRef: newRef("1"), TotalAmt: "5.00", Line: payment.Line}))
+
+	voided, err := client.FindPaymentByID(payment.ID)
+	require.NoError(t, err)
+	assert.Equal(t, json.Number("0"), voided.TotalAmt)
+	assert.Empty(t, voided.Line, "a voided payment no longer links the invoices it paid")
+}
+
 func TestPaginationAndCount(t *testing.T) {
 	srv, client := qbotest.NewServer(t)
 	for i := 0; i < 5; i++ {
