@@ -8,7 +8,7 @@ import (
 )
 
 // Payment represents a QuickBooks Payment object as returned by the API.
-// Read-only fields (Id, SyncToken, MetaData, UnappliedAmt) are populated by the service.
+// Read-only fields (Id, SyncToken, MetaData, UnappliedAmt, LinkedTxn) are populated by the service.
 type Payment struct {
 	ID                  string         `json:"Id,omitempty"`
 	SyncToken           string         `json:",omitempty"`
@@ -30,6 +30,11 @@ type Payment struct {
 	// paid. Both are left out for a payment in the home currency.
 	CurrencyRef  *ReferenceType `json:",omitempty"`
 	ExchangeRate json.Number    `json:",omitempty"`
+	// LinkedTxn names the Deposit that holds the payment (TxnType
+	// "Deposit"), empty while no deposit does. What the payment paid is on
+	// its lines. Depositing a payment, or moving it to another deposit,
+	// changes this without changing SyncToken or LastUpdatedTime.
+	LinkedTxn []LinkedTxn `json:",omitempty"`
 }
 
 // PaymentLine represents a line item within a Payment.

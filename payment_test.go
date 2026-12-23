@@ -63,3 +63,21 @@ func TestCreatePaymentSendsCurrency(t *testing.T) {
 	assert.Equal(t, "EUR", payment.CurrencyRef.Value)
 	assert.Equal(t, "1.3333333", payment.ExchangeRate.String())
 }
+
+// A payment names the deposit that holds it, in a list as when read by ID;
+// one no deposit holds names none.
+func TestListPaymentsReadsTheirDeposit(t *testing.T) {
+	client, _ := NewTestClient(t, func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"QueryResponse":{"Payment":[
+			{"Id":"116","TotalAmt":80.00,"DepositToAccountRef":{"value":"4"},"LinkedTxn":[{"TxnId":"121","TxnType":"Deposit"}]},
+			{"Id":"120","TotalAmt":10.00,"DepositToAccountRef":{"value":"4"}}
+		],"startPosition":1,"maxResults":2}}`))
+	})
+
+	page, err := client.ListPayments("", 10)
+	require.NoError(t, err)
+
+	require.Len(t, page.Items, 2)
+	assert.Equal(t, []LinkedTxn{{TxnID: "121", TxnType: "Deposit"}}, page.Items[0].LinkedTxn)
+	assert.Empty(t, page.Items[1].LinkedTxn)
+}
