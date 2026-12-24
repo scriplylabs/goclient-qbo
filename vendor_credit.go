@@ -43,14 +43,15 @@ type VendorCreditCreateInput struct {
 }
 
 // CreateVendorCredit creates the given VendorCredit on the QuickBooks server, returning
-// the resulting VendorCredit object.
-func (c *Client) CreateVendorCredit(input *VendorCreditCreateInput) (*VendorCredit, error) {
+// the resulting VendorCredit object. Pass WithRequestID to make a retry return
+// the vendor credit the first attempt made.
+func (c *Client) CreateVendorCredit(input *VendorCreditCreateInput, opts ...RequestOption) (*VendorCredit, error) {
 	var resp struct {
 		VendorCredit VendorCredit
 		Time         Date
 	}
 
-	if err := c.post("vendorcredit", input, &resp, nil); err != nil {
+	if err := c.post("vendorcredit", input, &resp, buildQueryParameters(opts)); err != nil {
 		return nil, err
 	}
 
