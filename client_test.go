@@ -16,7 +16,7 @@ func TestWithRequestID(t *testing.T) {
 	client, _ := NewTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		gotRequestIDs = append(gotRequestIDs, r.URL.Query().Get("requestid"))
 		assert.Equal(t, "65", r.URL.Query().Get("minorversion"))
-		_, _ = w.Write([]byte(`{"JournalEntry":{"Id":"7"},"Payment":{"Id":"8"},"BillPayment":{"Id":"9"},"Bill":{"Id":"10"},"Purchase":{"Id":"11"},"Deposit":{"Id":"12"}}`))
+		_, _ = w.Write([]byte(`{"JournalEntry":{"Id":"7"},"Payment":{"Id":"8"},"BillPayment":{"Id":"9"},"Bill":{"Id":"10"},"Purchase":{"Id":"11"},"Deposit":{"Id":"12"},"VendorCredit":{"Id":"13"},"CreditMemo":{"Id":"14"},"Item":{"Id":"15"}}`))
 	})
 
 	_, err := client.CreateJournalEntry(&JournalEntryCreateInput{}, WithRequestID("je-1"))
@@ -31,10 +31,16 @@ func TestWithRequestID(t *testing.T) {
 	require.NoError(t, err)
 	_, err = client.CreateDeposit(&DepositCreateInput{}, WithRequestID("deposit-1"))
 	require.NoError(t, err)
+	_, err = client.CreateVendorCredit(&VendorCreditCreateInput{}, WithRequestID("vc-1"))
+	require.NoError(t, err)
+	_, err = client.CreateCreditMemo(&CreditMemoCreateInput{}, WithRequestID("cm-1"))
+	require.NoError(t, err)
+	_, err = client.CreateItem(&ItemCreateInput{}, WithRequestID("item-1"))
+	require.NoError(t, err)
 	_, err = client.CreateJournalEntry(&JournalEntryCreateInput{})
 	require.NoError(t, err)
 
-	assert.Equal(t, []string{"je-1", "pay-1", "bp-1", "bill-1", "purchase-1", "deposit-1", ""}, gotRequestIDs)
+	assert.Equal(t, []string{"je-1", "pay-1", "bp-1", "bill-1", "purchase-1", "deposit-1", "vc-1", "cm-1", "item-1", ""}, gotRequestIDs)
 }
 
 func TestNewClientWithEndpoint(t *testing.T) {

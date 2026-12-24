@@ -52,14 +52,15 @@ type CreditMemoCreateInput struct {
 	CustomField  []CustomField  `json:",omitempty"`
 }
 
-// CreateCreditMemo creates the given CreditMemo within QuickBooks.
-func (c *Client) CreateCreditMemo(input *CreditMemoCreateInput) (*CreditMemo, error) {
+// CreateCreditMemo creates the given CreditMemo within QuickBooks. Pass
+// WithRequestID to make a retry return the credit memo the first attempt made.
+func (c *Client) CreateCreditMemo(input *CreditMemoCreateInput, opts ...RequestOption) (*CreditMemo, error) {
 	var resp struct {
 		CreditMemo CreditMemo
 		Time       Date
 	}
 
-	if err := c.post("creditmemo", input, &resp, nil); err != nil {
+	if err := c.post("creditmemo", input, &resp, buildQueryParameters(opts)); err != nil {
 		return nil, err
 	}
 

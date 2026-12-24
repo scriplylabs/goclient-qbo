@@ -56,14 +56,15 @@ type ItemCreateInput struct {
 }
 
 // CreateItem creates the given Item on the QuickBooks server, returning
-// the resulting Item object.
-func (c *Client) CreateItem(input *ItemCreateInput) (*Item, error) {
+// the resulting Item object. Pass WithRequestID to make a retry return the
+// item the first attempt made.
+func (c *Client) CreateItem(input *ItemCreateInput, opts ...RequestOption) (*Item, error) {
 	var resp struct {
 		Item Item
 		Time Date
 	}
 
-	if err := c.post("item", input, &resp, nil); err != nil {
+	if err := c.post("item", input, &resp, buildQueryParameters(opts)); err != nil {
 		return nil, err
 	}
 
