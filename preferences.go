@@ -1,14 +1,22 @@
 package quickbooks
 
 // Preferences represents a QuickBooks Preferences object as returned by the
-// API. Only the currency preferences are mapped; the other sections are
-// ignored when decoding. Read-only fields (Id, SyncToken, MetaData) are
+// API. Only the currency and accounting preferences are mapped; the other
+// sections are ignored when decoding. Read-only fields (Id, SyncToken, MetaData) are
 // populated by the service.
 type Preferences struct {
-	ID            string         `json:"Id,omitempty"`
-	SyncToken     string         `json:",omitempty"`
-	CurrencyPrefs *CurrencyPrefs `json:",omitempty"`
-	MetaData      *MetaData      `json:",omitempty"`
+	ID                  string               `json:"Id,omitempty"`
+	SyncToken           string               `json:",omitempty"`
+	AccountingInfoPrefs *AccountingInfoPrefs `json:",omitempty"`
+	CurrencyPrefs       *CurrencyPrefs       `json:",omitempty"`
+	MetaData            *MetaData            `json:",omitempty"`
+}
+
+// AccountingInfoPrefs holds a company's accounting preferences.
+type AccountingInfoPrefs struct {
+	// BookCloseDate is the last day the company closed its books through;
+	// nil when it has set none. The company can move it back at any time.
+	BookCloseDate *Date `json:",omitempty"`
 }
 
 // CurrencyPrefs holds a company's currency preferences.

@@ -14,6 +14,7 @@ func TestPreferences(t *testing.T) {
 	"Preferences": {
 		"AccountingInfoPrefs": {
 			"FirstMonthOfFiscalYear": "January",
+			"BookCloseDate": "2018-02-28",
 			"UseAccountNumbers": true
 		},
 		"CurrencyPrefs": {
@@ -46,6 +47,17 @@ func TestPreferences(t *testing.T) {
 	require.NotNil(t, r.Preferences.CurrencyPrefs.HomeCurrency)
 	assert.Equal(t, "EUR", r.Preferences.CurrencyPrefs.HomeCurrency.Value)
 	assert.True(t, r.Preferences.CurrencyPrefs.MultiCurrencyEnabled != nil && !*r.Preferences.CurrencyPrefs.MultiCurrencyEnabled)
+	require.NotNil(t, r.Preferences.AccountingInfoPrefs)
+	require.NotNil(t, r.Preferences.AccountingInfoPrefs.BookCloseDate)
+	assert.Equal(t, "2018-02-28", r.Preferences.AccountingInfoPrefs.BookCloseDate.Format("2006-01-02"))
 	assert.Equal(t, "1", r.Preferences.ID)
 	assert.Equal(t, "6", r.Preferences.SyncToken)
+}
+
+// QuickBooks leaves BookCloseDate out while the company has set none.
+func TestPreferencesWithNoBookCloseDate(t *testing.T) {
+	var p Preferences
+	require.NoError(t, json.Unmarshal([]byte(`{"AccountingInfoPrefs": {"UseAccountNumbers": true}}`), &p))
+	require.NotNil(t, p.AccountingInfoPrefs)
+	assert.Nil(t, p.AccountingInfoPrefs.BookCloseDate)
 }
